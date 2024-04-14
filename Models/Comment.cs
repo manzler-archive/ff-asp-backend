@@ -7,14 +7,14 @@ namespace app_api.Models
     {
         [Key]
         public int CommentId { get; set; }
-        [ForeignKey("RoomId")]
+        [ForeignKey("User")]
+        public string? UserId { get; set; }
+        [ForeignKey("Room")]
         public int RoomId { get; set; }
-        [ForeignKey("UserId")]
-        public int UserId { get; set; }
         public string? CommentContent { get; set; }
         public string? Rating { get; set; }
 
-        public Room? Room { get; set; }
-        public User? User { get; set; }
+        public required virtual Room Room { get; set; }
+        public virtual User? User { get; set; }
     }
 }

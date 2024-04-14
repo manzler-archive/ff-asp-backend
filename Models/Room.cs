@@ -7,18 +7,17 @@ namespace app_api.Models
     {
         [Key]
         public int RoomId { get; set; }
-        [ForeignKey("UserId")]
-        public int UserId { get; set; }
-        public string Name { get; set; }
-        public string Description { get; set; }
-        public string Address { get; set; }
-        public string City { get; set; }
-        public string State { get; set; }
-        public string Country { get; set; }
-        [ForeignKey("RatingId")]
-        public int RatingId { get; set; }
+        [ForeignKey("User")]
+        public string? UserId { get; set; }
+        public required string Name { get; set; }
+        public string? Description { get; set; }
+        public required string Address { get; set; }
+        public required string City { get; set; }
+        public string? State { get; set; }
+        public int? PostalCode { get; set; }
+        public required string Country { get; set; }
         public DateTime DateEntered { get; set; } = DateTime.Now;
 
-        public Rating Rating { get; set; }
+        public virtual User? User { get; set; }
     }
 }

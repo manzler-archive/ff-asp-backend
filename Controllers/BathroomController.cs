@@ -1,5 +1,8 @@
 ﻿using app_api.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 
 namespace app_api.Controllers
 {
@@ -8,18 +11,65 @@ namespace app_api.Controllers
     public class RoomController : Controller
     {
         private readonly RoomContext _context;
-        private readonly ILogger _logger;
+        private readonly ILogger<Room> _logger;
 
-        public RoomController(RoomContext context, ILogger logger)
+        public RoomController(RoomContext context, ILogger<Room> logger)
         {
             _context = context;
             _logger = logger;
         }
 
+        [Authorize]
         [HttpGet]
-        public IEnumerable<Room> GetRoom()
+        public async Task<ActionResult<IEnumerable<Room>>> GetRooms()
         {
-            return _context.Rooms.ToList();
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized("User is not recognized.");
+            }
+
+            var rooms = await _context.Rooms
+                                      .Where(room => room.UserId == userId)
+                                      .ToListAsync();
+
+            return Ok(rooms);
         }
+
+        [Authorize]
+        [HttpPost]
+        public IActionResult PostRoom([FromBody] RoomInputModel roomInput)
+        {
+            if (roomInput == null)
+            {
+                return BadRequest("Invalid room data.");
+            }
+
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized("User is not recognized.");
+            }
+
+            var room = new Room
+            {
+                Name = roomInput.Name,
+                Description = roomInput.Description,
+                Address = roomInput.Address,
+                City = roomInput.City,
+                State = roomInput.State,
+                PostalCode = roomInput.PostalCode,
+                Country = roomInput.Country,
+                UserId = userId,  
+                DateEntered = DateTime.Now
+            };
+
+            _context.Rooms.Add(room);
+            _context.SaveChanges();
+
+            return Ok(room);
+        }
+
     }
 }
