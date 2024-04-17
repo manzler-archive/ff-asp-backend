@@ -61,7 +61,7 @@ namespace app_api.Controllers
                 State = roomInput.State,
                 PostalCode = roomInput.PostalCode,
                 Country = roomInput.Country,
-                UserId = userId,  
+                UserId = userId,
                 DateEntered = DateTime.Now
             };
 
@@ -71,5 +71,12 @@ namespace app_api.Controllers
             return Ok(room);
         }
 
+
+        [Route("/test")]
+        [HttpGet]
+        public string getTest()
+        {
+            return "It worked";
+        }
     }
 }
