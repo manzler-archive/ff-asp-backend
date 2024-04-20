@@ -16,8 +16,6 @@ builder.Services.AddCors(options =>
     });
 });
 
-builder.WebHost.UseUrls("https://0.0.0.0:7066", "http://0.0.0.0:7067");
-
 builder.Services.AddControllers();
 
 builder.Services.AddDbContext<RoomContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("RoomContext")));
@@ -62,7 +60,5 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
-
-app.Urls.Add("https://10.32.39.194:7066");
 
 app.Run();

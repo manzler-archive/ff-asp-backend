@@ -7,7 +7,7 @@ using System.Security.Claims;
 namespace app_api.Controllers
 {
     [ApiController]
-    [Route("/flushfinder")]
+    [Route("/api/v1/flushfinder")]
     public class RoomController : Controller
     {
         private readonly RoomContext _context;
@@ -21,7 +21,7 @@ namespace app_api.Controllers
 
         [Authorize]
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<Room>>> GetRooms()
+        public async Task<ActionResult<IEnumerable<Room>>> GetUserRooms()
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
@@ -35,6 +35,22 @@ namespace app_api.Controllers
                                       .ToListAsync();
 
             return Ok(rooms);
+        }
+
+        [Route("rooms")]
+        [HttpGet]
+        public async Task<ActionResult<IEnumerable<Room>>> GetRooms()
+        {
+            try
+            {
+                var rooms = await _context.Rooms.ToListAsync();
+                return Ok(rooms); // Return HTTP 200 OK with the list of rooms
+            }
+            catch (Exception ex)
+            {
+                // Log the exception details here to understand what went wrong
+                return StatusCode(500, "An error occurred while retrieving data."); // Return HTTP 500
+            }
         }
 
         [Authorize]
@@ -72,7 +88,7 @@ namespace app_api.Controllers
         }
 
 
-        [Route("/test")]
+        [Route("test")]
         [HttpGet]
         public string getTest()
         {
